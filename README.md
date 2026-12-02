@@ -35,7 +35,8 @@ Docente: José Ignacio Botero · Integrantes: Juan Sebastián Pérez Morales y V
 ## Estructura
 
 ```text
-db/migration/     migraciones de la base de datos (V1 a V16)
+db/migration/     migraciones de la base de datos (V1 a V19)
+db/referencia/    exportes completos de la base (solo consulta, Flyway no los corre)
 backend/          API REST: un módulo por carpeta (routes, controller, service, repository)
 backend/src/jobs/ tareas programadas (vencimiento y alertas)
 backend/tests/    pruebas automáticas de las reglas de negocio
