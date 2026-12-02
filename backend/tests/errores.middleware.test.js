@@ -1,6 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
+import './apoyo.js';
 import { manejarErrores, mensajeDeTrigger } from '../src/middlewares/errores.middleware.js';
 
 function respuestaFalsa() {

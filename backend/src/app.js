@@ -5,6 +5,7 @@ import { config } from './config/env.js';
 import { conConexion } from './config/database.js';
 import { exito, error } from './utils/respuesta.js';
 import { manejarErrores } from './middlewares/errores.middleware.js';
+import { registrarPeticiones } from './middlewares/registro.middleware.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { catalogosRoutes } from './modules/catalogos/catalogos.routes.js';
 import { usuariosRoutes } from './modules/usuarios/usuarios.routes.js';
@@ -16,6 +17,10 @@ import { seguimientosRoutes } from './modules/seguimientos/seguimientos.routes.j
 import { notificacionesRoutes } from './modules/notificaciones/notificaciones.routes.js';
 
 export const app = express();
+
+// Auditoría por logs: va primero para registrar TODAS las peticiones,
+// también las que rechacen CORS, la autenticación o los permisos.
+app.use(registrarPeticiones);
 
 // Cabeceras de seguridad (helmet). crossOriginResourcePolicy en
 // 'cross-origin' para que el frontend, que corre en otro puerto, pueda
