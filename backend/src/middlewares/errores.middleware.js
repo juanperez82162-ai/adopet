@@ -1,5 +1,6 @@
 import { ErrorNegocio } from '../utils/errores.js';
 import { error } from '../utils/respuesta.js';
+import { escribir, registroDeError } from '../utils/registro.js';
 
 // Los triggers de la base rechazan con RAISE_APPLICATION_ERROR(-20xxx, mensaje).
 // Oracle entrega "ORA-20xxx: mensaje" y detrás la línea del trigger; aquí se
@@ -26,5 +27,7 @@ export function manejarErrores(err, req, res, next) {
     }
 
     console.error('Error no controlado:', err);
+    // Con el detalle técnico, que la persona nunca ve.
+    escribir(registroDeError(req, err));
     return error(res, 500, 'ERROR_INTERNO', 'Ocurrió un error inesperado. Intente de nuevo.');
 }

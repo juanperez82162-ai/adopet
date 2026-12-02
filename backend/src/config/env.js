@@ -45,6 +45,17 @@ export const config = {
         )
     },
 
+    // Auditoría por logs: un archivo por día con cada petición y cada error.
+    // Si no es una ruta absoluta, se cuenta desde la carpeta backend/.
+    logs: {
+        // Las pruebas automáticas (node --test) no escriben logs.
+        activo: !process.env.NODE_TEST_CONTEXT,
+        carpeta: path.resolve(
+            fileURLToPath(new URL('../../', import.meta.url)),
+            process.env.LOGS_DIR || 'logs'
+        )
+    },
+
     negocio: {
         umbralMatch: Number(process.env.UMBRAL_MATCH || 60),
         diasProcesoFormal: Number(process.env.DIAS_PROCESO_FORMAL || 15),
