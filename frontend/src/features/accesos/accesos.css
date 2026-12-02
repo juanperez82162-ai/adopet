@@ -80,3 +80,23 @@
 .nota svg {
     vertical-align: -2px;
 }
+
+.subpestanas {
+    margin-bottom: 1.25rem;
+}
+
+.columna-acciones {
+    text-align: right;
+}
+
+.columna-acciones .datos-perfil-botones {
+    justify-content: flex-end;
+}
+
+.columna-orden {
+    width: 90px;
+}
+
+.columna-orden input {
+    width: 70px;
+}

@@ -16,15 +16,59 @@ export async function listarPerfiles() {
     });
 }
 
+// Todos los roles, activos o no, con cuántos perfiles tiene cada uno.
 export async function listarRoles() {
     return conConexion(async (conexion) => {
         const resultado = await conexion.execute(
-            `SELECT ID_ROL, NOMBRE_ROL
-               FROM ROLES
-              ORDER BY ID_ROL`
+            `SELECT r.ID_ROL, r.NOMBRE_ROL, r.ACTIVO,
+                    (SELECT COUNT(*) FROM PERFILES p WHERE p.ID_ROL = r.ID_ROL) AS TOTAL_PERFILES,
+                    (SELECT COUNT(*) FROM PERFILES p WHERE p.ID_ROL = r.ID_ROL AND p.ACTIVO = 'S') AS PERFILES_ACTIVOS
+               FROM ROLES r
+              ORDER BY r.ID_ROL`
         );
 
         return resultado.rows;
+    });
+}
+
+export async function insertarRol(nombre) {
+    return conConexion(async (conexion) => {
+        const resultado = await conexion.execute(
+            `INSERT INTO ROLES (NOMBRE_ROL)
+             VALUES (:nombre)
+             RETURNING ID_ROL INTO :id`,
+            {
+                nombre,
+                id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+            },
+            { autoCommit: true }
+        );
+
+        return resultado.outBinds.id[0];
+    });
+}
+
+export async function actualizarNombreRol(idRol, nombre) {
+    return conConexion(async (conexion) => {
+        await conexion.execute(
+            `UPDATE ROLES
+                SET NOMBRE_ROL = :nombre
+              WHERE ID_ROL = :idRol`,
+            { nombre, idRol },
+            { autoCommit: true }
+        );
+    });
+}
+
+export async function actualizarEstadoRol(idRol, activo) {
+    return conConexion(async (conexion) => {
+        await conexion.execute(
+            `UPDATE ROLES
+                SET ACTIVO = :activo
+              WHERE ID_ROL = :idRol`,
+            { activo, idRol },
+            { autoCommit: true }
+        );
     });
 }
 
@@ -140,5 +184,65 @@ export async function reemplazarPermisosPerfil(idPerfil, permisos) {
                 }))
             );
         }
+    });
+}
+
+// ---- Menú ----------------------------------------------------------------
+
+// Todas las opciones del menú, activas o no.
+export async function listarOpcionesMenu() {
+    return conConexion(async (conexion) => {
+        const resultado = await conexion.execute(
+            `SELECT ID_OPCION_MENU, NOMBRE_OPCION, ETIQUETA, RUTA, ORDEN, ACTIVO
+               FROM OPCIONES_MENU
+              ORDER BY ORDEN, ID_OPCION_MENU`
+        );
+
+        return resultado.rows;
+    });
+}
+
+export async function insertarOpcionMenu(nombre, etiqueta, ruta, orden) {
+    return conConexion(async (conexion) => {
+        const resultado = await conexion.execute(
+            `INSERT INTO OPCIONES_MENU (NOMBRE_OPCION, ETIQUETA, RUTA, ORDEN)
+             VALUES (:nombre, :etiqueta, :ruta, :orden)
+             RETURNING ID_OPCION_MENU INTO :id`,
+            {
+                nombre,
+                etiqueta,
+                ruta,
+                orden,
+                id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+            },
+            { autoCommit: true }
+        );
+
+        return resultado.outBinds.id[0];
+    });
+}
+
+export async function actualizarOpcionMenu(idOpcion, etiqueta, orden) {
+    return conConexion(async (conexion) => {
+        await conexion.execute(
+            `UPDATE OPCIONES_MENU
+                SET ETIQUETA = :etiqueta,
+                    ORDEN    = :orden
+              WHERE ID_OPCION_MENU = :idOpcion`,
+            { etiqueta, orden, idOpcion },
+            { autoCommit: true }
+        );
+    });
+}
+
+export async function actualizarEstadoOpcionMenu(idOpcion, activo) {
+    return conConexion(async (conexion) => {
+        await conexion.execute(
+            `UPDATE OPCIONES_MENU
+                SET ACTIVO = :activo
+              WHERE ID_OPCION_MENU = :idOpcion`,
+            { activo, idOpcion },
+            { autoCommit: true }
+        );
     });
 }
