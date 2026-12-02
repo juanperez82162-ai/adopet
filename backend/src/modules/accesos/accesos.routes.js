@@ -4,7 +4,7 @@ import { autorizar } from '../../middlewares/permisos.middleware.js';
 import {
     verMatriz, guardar, nuevoPerfil, renombrar, cambiarEstado,
     verRoles, nuevoRol, renombrarUnRol, cambiarEstadoUnRol,
-    verMenu, editarOpcion, cambiarEstadoOpcion
+    verMenu, nuevaOpcion, editarOpcion, cambiarEstadoOpcion
 } from './accesos.controller.js';
 
 export const accesosRoutes = Router();
@@ -17,8 +17,9 @@ accesosRoutes.post('/roles', autorizar('ACCESOS', 'CREAR'), nuevoRol);
 accesosRoutes.put('/roles/:idRol', autorizar('ACCESOS', 'MODIFICAR'), renombrarUnRol);
 accesosRoutes.patch('/roles/:idRol/estado', autorizar('ACCESOS', 'ELIMINAR'), cambiarEstadoUnRol);
 
-// Menú: etiqueta, orden y estado (las opciones no se crean desde la app)
+// Menú: opciones nuevas (nacen sin permisos), etiqueta, orden y estado
 accesosRoutes.get('/menu', autorizar('ACCESOS', 'CONSULTAR'), verMenu);
+accesosRoutes.post('/menu', autorizar('ACCESOS', 'CREAR'), nuevaOpcion);
 accesosRoutes.put('/menu/:idOpcion', autorizar('ACCESOS', 'MODIFICAR'), editarOpcion);
 accesosRoutes.patch('/menu/:idOpcion/estado', autorizar('ACCESOS', 'ELIMINAR'), cambiarEstadoOpcion);
 

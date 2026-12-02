@@ -20,6 +20,7 @@ import {
     actualizarNombreRol,
     actualizarEstadoRol,
     listarOpcionesMenu,
+    insertarOpcionMenu,
     actualizarOpcionMenu,
     actualizarEstadoOpcionMenu
 } from './accesos.repository.js';
@@ -311,10 +312,45 @@ export async function cambiarEstadoRol(idRolTexto, cuerpo) {
 }
 
 // ---- Menú ------------------------------------------------------------------
-// Desde la app solo se cambian la etiqueta, el orden y el estado. No se
-// crean opciones: cada una apunta a una página que ya existe en el frontend.
+// Una opción nueva apunta a una página que todavía no existe: el frontend
+// muestra "Página pendiente" hasta que se programe. Nace sin permisos, así
+// que nadie la ve hasta que se le asigne a un perfil en la matriz. Después
+// de creada solo cambian la etiqueta, el orden y el estado.
 
 const PATRON_ETIQUETA = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .,'-]*$/;
+const PATRON_NOMBRE_OPCION = /^[A-ZÁÉÍÓÚÜÑ]+(_[A-Z0-9ÁÉÍÓÚÜÑ]+)*$/;
+const PATRON_RUTA = /^\/[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export async function crearOpcionMenu(cuerpo) {
+    const nombre = limpiarNombreRol(cuerpo.nombre);
+    const ruta = typeof cuerpo.ruta === 'string' ? cuerpo.ruta.trim().toLowerCase() : '';
+    const { etiqueta, orden, errores } = validarEtiquetaYOrden(cuerpo);
+
+    if (nombre.length < 3 || nombre.length > 50) {
+        errores.nombre = 'Escribe entre 3 y 50 caracteres.';
+    } else if (!PATRON_NOMBRE_OPCION.test(nombre)) {
+        errores.nombre = 'Solo letras, números y espacios, y debe empezar por una letra.';
+    }
+
+    if (!PATRON_RUTA.test(ruta) || ruta.length > 100) {
+        errores.ruta = 'Empieza con / y usa solo minúsculas, números y guiones. Ej: /reportes';
+    }
+
+    if (Object.keys(errores).length > 0) {
+        throw new ErrorNegocio(400, 'DATOS_INVALIDOS', 'Revisa los campos marcados.', errores);
+    }
+
+    let idOpcion;
+
+    try {
+        idOpcion = await insertarOpcionMenu(nombre, etiqueta, ruta, orden);
+    } catch (err) {
+        traducirOpcionDuplicada(err);
+        throw err;
+    }
+
+    return { idOpcion, opciones: await obtenerMenu() };
+}
 
 export async function obtenerMenu() {
     return (await listarOpcionesMenu()).map((opcion) => ({
@@ -330,19 +366,7 @@ export async function obtenerMenu() {
 
 export async function editarOpcionMenu(idOpcionTexto, cuerpo) {
     const opcion = await buscarOpcionMenu(idOpcionTexto);
-    const etiqueta = typeof cuerpo.etiqueta === 'string' ? cuerpo.etiqueta.trim().replace(/\s+/g, ' ') : '';
-    const orden = Number(cuerpo.orden);
-    const errores = {};
-
-    if (etiqueta.length < 3 || etiqueta.length > 50) {
-        errores.etiqueta = 'Escribe entre 3 y 50 caracteres.';
-    } else if (!PATRON_ETIQUETA.test(etiqueta)) {
-        errores.etiqueta = 'Solo letras, espacios y signos sencillos.';
-    }
-
-    if (!Number.isInteger(orden) || orden < 1 || orden > 99) {
-        errores.orden = 'Escribe un número entero entre 1 y 99.';
-    }
+    const { etiqueta, orden, errores } = validarEtiquetaYOrden(cuerpo);
 
     if (Object.keys(errores).length > 0) {
         throw new ErrorNegocio(400, 'DATOS_INVALIDOS', 'Revisa los campos marcados.', errores);
@@ -467,5 +491,37 @@ function traducirRolDuplicado(err) {
     if (err.errorNum === 1 && err.message.includes('UQ_ROLES')) {
         throw new ErrorNegocio(409, 'NOMBRE_DUPLICADO', 'Ya existe un rol con ese nombre.',
             { nombre: 'Ya existe un rol con ese nombre.' });
+    }
+}
+
+function validarEtiquetaYOrden(cuerpo) {
+    const etiqueta = typeof cuerpo.etiqueta === 'string' ? cuerpo.etiqueta.trim().replace(/\s+/g, ' ') : '';
+    const orden = Number(cuerpo.orden);
+    const errores = {};
+
+    if (etiqueta.length < 3 || etiqueta.length > 50) {
+        errores.etiqueta = 'Escribe entre 3 y 50 caracteres.';
+    } else if (!PATRON_ETIQUETA.test(etiqueta)) {
+        errores.etiqueta = 'Solo letras, espacios y signos sencillos.';
+    }
+
+    if (!Number.isInteger(orden) || orden < 1 || orden > 99) {
+        errores.orden = 'Escribe un número entero entre 1 y 99.';
+    }
+
+    return { etiqueta, orden, errores };
+}
+
+function traducirOpcionDuplicada(err) {
+    if (err.errorNum !== 1) return;
+
+    if (err.message.includes('UQ_OPCIONES_MENU_RUTA')) {
+        throw new ErrorNegocio(409, 'RUTA_DUPLICADA', 'Ya existe una opción con esa ruta.',
+            { ruta: 'Ya existe una opción con esa ruta.' });
+    }
+
+    if (err.message.includes('UQ_OPCIONES_MENU')) {
+        throw new ErrorNegocio(409, 'NOMBRE_DUPLICADO', 'Ya existe una opción con ese nombre interno.',
+            { nombre: 'Ya existe una opción con ese nombre interno.' });
     }
 }

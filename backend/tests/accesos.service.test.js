@@ -7,11 +7,11 @@ import { simular, reiniciar } from './apoyo.js';
 const repositorio = simular('modules/accesos/accesos.repository.js', [
     'listarPerfiles', 'listarRoles', 'listarOpcionesActivas', 'listarPermisos', 'reemplazarPermisosPerfil',
     'insertarPerfil', 'actualizarNombrePerfil', 'actualizarEstadoPerfil', 'insertarRol', 'actualizarNombreRol',
-    'actualizarEstadoRol', 'listarOpcionesMenu', 'actualizarOpcionMenu', 'actualizarEstadoOpcionMenu'
+    'actualizarEstadoRol', 'listarOpcionesMenu', 'insertarOpcionMenu', 'actualizarOpcionMenu', 'actualizarEstadoOpcionMenu'
 ]);
 
 const {
-    crearRol, renombrarRol, cambiarEstadoRol, editarOpcionMenu, cambiarEstadoOpcionMenu, cambiarEstadoPerfil
+    crearRol, renombrarRol, cambiarEstadoRol, crearOpcionMenu, editarOpcionMenu, cambiarEstadoOpcionMenu, cambiarEstadoPerfil
 } = await import('../src/modules/accesos/accesos.service.js');
 
 const ROLES = [
@@ -103,5 +103,34 @@ describe('Menú', () => {
         await editarOpcionMenu(2, { etiqueta: '  Nuestras   mascotas ', orden: 3 });
 
         assert.deepEqual(repositorio.actualizarOpcionMenu.mock.calls[0].arguments, [2, 'Nuestras mascotas', 3]);
+    });
+
+    it('una opción nueva se guarda con nombre interno en mayúsculas y ruta en minúsculas', async () => {
+        repositorio.insertarOpcionMenu.mock.mockImplementation(async () => 10);
+
+        await crearOpcionMenu({ nombre: 'reportes de adopción', etiqueta: 'Reportes', ruta: ' /Reportes ', orden: 10 });
+
+        assert.deepEqual(repositorio.insertarOpcionMenu.mock.calls[0].arguments,
+            ['REPORTES_DE_ADOPCIÓN', 'Reportes', '/reportes', 10]);
+    });
+
+    it('rechaza una ruta con espacios o sin la barra inicial', async () => {
+        await assert.rejects(crearOpcionMenu({ nombre: 'REPORTES', etiqueta: 'Reportes', ruta: 'reportes de hoy', orden: 10 }), (err) => {
+            assert.equal(err.codigo, 'DATOS_INVALIDOS');
+            assert.ok(err.detalles.ruta);
+            return true;
+        });
+        assert.equal(repositorio.insertarOpcionMenu.mock.callCount(), 0);
+    });
+
+    it('una ruta repetida responde 409', async () => {
+        repositorio.insertarOpcionMenu.mock.mockImplementation(async () => {
+            const err = new Error('ORA-00001: unique constraint (ADOPET.UQ_OPCIONES_MENU_RUTA) violated');
+            err.errorNum = 1;
+            throw err;
+        });
+
+        await assert.rejects(crearOpcionMenu({ nombre: 'REPORTES', etiqueta: 'Reportes', ruta: '/mascotas', orden: 10 }),
+            { codigoHttp: 409, codigo: 'RUTA_DUPLICADA' });
     });
 });

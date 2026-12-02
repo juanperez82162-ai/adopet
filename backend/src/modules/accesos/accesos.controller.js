@@ -10,6 +10,7 @@ import {
     renombrarRol,
     cambiarEstadoRol,
     obtenerMenu,
+    crearOpcionMenu,
     editarOpcionMenu,
     cambiarEstadoOpcionMenu
 } from './accesos.service.js';
@@ -56,6 +57,10 @@ export async function cambiarEstadoUnRol(req, res) {
 
 export async function verMenu(req, res) {
     return exito(res, await obtenerMenu());
+}
+
+export async function nuevaOpcion(req, res) {
+    return exito(res, await crearOpcionMenu(req.body ?? {}), 201);
 }
 
 export async function editarOpcion(req, res) {

@@ -202,6 +202,26 @@ export async function listarOpcionesMenu() {
     });
 }
 
+export async function insertarOpcionMenu(nombre, etiqueta, ruta, orden) {
+    return conConexion(async (conexion) => {
+        const resultado = await conexion.execute(
+            `INSERT INTO OPCIONES_MENU (NOMBRE_OPCION, ETIQUETA, RUTA, ORDEN)
+             VALUES (:nombre, :etiqueta, :ruta, :orden)
+             RETURNING ID_OPCION_MENU INTO :id`,
+            {
+                nombre,
+                etiqueta,
+                ruta,
+                orden,
+                id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+            },
+            { autoCommit: true }
+        );
+
+        return resultado.outBinds.id[0];
+    });
+}
+
 export async function actualizarOpcionMenu(idOpcion, etiqueta, orden) {
     return conConexion(async (conexion) => {
         await conexion.execute(

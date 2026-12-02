@@ -41,10 +41,14 @@ export function cambiarEstadoRol(idRol, activo) {
     return peticion(`/accesos/roles/${idRol}/estado`, { metodo: 'PATCH', cuerpo: { activo } });
 }
 
-// ---- Menú (etiqueta, orden y estado) ---------------------------------
+// ---- Menú (opciones nuevas, etiqueta, orden y estado) ----------------
 
 export function obtenerMenu() {
     return peticion('/accesos/menu');
+}
+
+export function crearOpcionMenu(nombre, etiqueta, ruta, orden) {
+    return peticion('/accesos/menu', { metodo: 'POST', cuerpo: { nombre, etiqueta, ruta, orden } });
 }
 
 export function editarOpcionMenu(idOpcion, etiqueta, orden) {
