@@ -11,4 +11,7 @@ CREATE USER adopet IDENTIFIED BY adopet1234;
 
 GRANT CONNECT, RESOURCE TO adopet;
 
+-- RESOURCE no incluye vistas; se necesitan desde la V21 (vistas de objetos).
+GRANT CREATE VIEW TO adopet;
+
 ALTER USER adopet QUOTA UNLIMITED ON USERS;

@@ -151,7 +151,7 @@ CREATE OR REPLACE TYPE BODY T_ADOPTANTE AS
 
   OVERRIDING MEMBER FUNCTION descripcion RETURN VARCHAR2 IS
   BEGIN
-    RETURN 'Adoptante: ' || nombre_completo() || ' - ' || telefono ||
+    RETURN 'Adoptante: ' || SELF.nombre_completo() || ' - ' || telefono ||
            CASE WHEN ciudad IS NOT NULL THEN ' (' || ciudad || ')' END;
   END descripcion;
 
@@ -162,7 +162,7 @@ CREATE OR REPLACE TYPE BODY T_STAFF AS
 
   OVERRIDING MEMBER FUNCTION descripcion RETURN VARCHAR2 IS
   BEGIN
-    RETURN 'Staff (' || perfil || '): ' || nombre_completo() ||
+    RETURN 'Staff (' || perfil || '): ' || SELF.nombre_completo() ||
            ' - ' || tramites_formalizados || ' tramite(s) formalizado(s)';
   END descripcion;
 
