@@ -15,6 +15,8 @@ import { mascotasRoutes } from './modules/mascotas/mascotas.routes.js';
 import { solicitudesRoutes } from './modules/solicitudes/solicitudes.routes.js';
 import { seguimientosRoutes } from './modules/seguimientos/seguimientos.routes.js';
 import { notificacionesRoutes } from './modules/notificaciones/notificaciones.routes.js';
+import { auditoriaRoutes } from './modules/auditoria/auditoria.routes.js';
+import { erroresRoutes } from './modules/errores/errores.routes.js';
 
 export const app = express();
 
@@ -58,6 +60,8 @@ app.use('/api/mascotas', mascotasRoutes);
 app.use('/api/solicitudes', solicitudesRoutes);
 app.use('/api/seguimientos', seguimientosRoutes);
 app.use('/api/notificaciones', notificacionesRoutes);
+app.use('/api/auditoria', auditoriaRoutes);
+app.use('/api/errores', erroresRoutes);
 
 // El manejador de errores va SIEMPRE al final, después de todas las rutas.
 app.use(manejarErrores);

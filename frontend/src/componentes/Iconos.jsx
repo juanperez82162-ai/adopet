@@ -159,7 +159,9 @@ const ICONOS_MODULO = {
     MI_PERFIL: IconoPerfil,
     USUARIOS: IconoUsuarios,
     ACCESOS: IconoCandado,
-    CATALOGOS: IconoLista
+    CATALOGOS: IconoLista,
+    AUDITORIA: IconoLupa,
+    ERRORES: IconoCampana
 };
 
 export function IconoModulo({ opcion, ...props }) {

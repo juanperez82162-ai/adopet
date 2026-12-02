@@ -17,6 +17,8 @@ import { Mascotas } from '../features/mascotas/paginas/Mascotas.jsx';
 import { Solicitudes } from '../features/solicitudes/paginas/Solicitudes.jsx';
 import { Seguimientos } from '../features/seguimientos/paginas/Seguimientos.jsx';
 import { Notificaciones } from '../features/notificaciones/paginas/Notificaciones.jsx';
+import { Auditoria } from '../features/auditoria/paginas/Auditoria.jsx';
+import { Errores } from '../features/errores/paginas/Errores.jsx';
 
 export function Rutas() {
     return (
@@ -65,6 +67,14 @@ export function Rutas() {
                 <Route
                     path="/notificaciones"
                     element={<RequiereModulo opcion="NOTIFICACIONES"><Notificaciones /></RequiereModulo>}
+                />
+                <Route
+                    path="/auditoria"
+                    element={<RequiereModulo opcion="AUDITORIA"><Auditoria /></RequiereModulo>}
+                />
+                <Route
+                    path="/errores"
+                    element={<RequiereModulo opcion="ERRORES"><Errores /></RequiereModulo>}
                 />
                 {/* Cada módulo agrega aquí su ruta cuando exista su pantalla. */}
                 <Route path="*" element={<PaginaPendiente />} />

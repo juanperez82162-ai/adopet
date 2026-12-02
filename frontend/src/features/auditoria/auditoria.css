@@ -1,0 +1,58 @@
+/* Módulo auditoría: filtros, lista de cambios y detalle antes / después. */
+
+.aud-filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    align-items: end;
+    margin-bottom: 1.25rem;
+    padding: 1.25rem 1.5rem;
+}
+
+.aud-filtros-botones {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.aud-fila {
+    cursor: pointer;
+}
+
+.aud-fila:hover td {
+    background: var(--crema);
+}
+
+.aud-operacion-INSERT { background: #e3f1e5; }
+.aud-operacion-UPDATE { background: #fdf0dc; }
+.aud-operacion-DELETE { background: #f9e0dc; }
+
+.aud-detalle td {
+    background: var(--crema);
+}
+
+.aud-cambios {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.aud-cambios th,
+.aud-cambios td {
+    text-align: left;
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid var(--borde);
+    word-break: break-word;
+}
+
+.aud-cambiado td {
+    font-weight: 700;
+    background: #fdf0dc;
+}
+
+.aud-paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
