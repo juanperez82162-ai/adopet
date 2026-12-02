@@ -9,6 +9,9 @@ import {
     renombrarPerfil,
     cambiarEstadoPerfil
 } from '../accesos.api.js';
+import { nombreRol } from '../accesos.formatos.js';
+import { Roles } from '../componentes/Roles.jsx';
+import { Menu } from '../componentes/Menu.jsx';
 
 const ACCIONES = [
     ['ver', 'Ver'],
@@ -19,15 +22,17 @@ const ACCIONES = [
 
 const SIN_PERMISO = { ver: false, crear: false, modificar: false, eliminar: false };
 
-// Cómo se muestra cada rol en pantalla.
+// Cómo se muestran los roles de base en el formulario de perfil.
 const DESCRIPCION_ROL = {
     STAFF: 'Staff: trabaja en la fundación',
     ADOPTANTE: 'Adoptante: quiere adoptar'
 };
 
-function nombreRol(rol) {
-    return rol === 'STAFF' ? 'Staff' : 'Adoptante';
-}
+const SECCIONES = [
+    ['permisos', 'Permisos'],
+    ['roles', 'Roles'],
+    ['menu', 'Menú']
+];
 
 // Arma { idOpcion: { ver, crear, modificar, eliminar } } para un perfil.
 // "Ver" es que exista la fila en PERFILES_OPCIONES.
@@ -45,6 +50,42 @@ function borradorDe(matriz, idPerfil) {
 }
 
 export function Accesos() {
+    const [seccion, setSeccion] = useState('permisos');
+
+    return (
+        <section>
+            <header className="cabecera-pagina">
+                <h1>Accesos</h1>
+                <p className="texto-suave">
+                    Roles, perfiles, qué módulos ve cada perfil y cómo se arma el menú. Eliminar significa desactivar: en ADOPET nada se borra.
+                </p>
+            </header>
+
+            <div className="pestanas subpestanas" role="tablist">
+                {SECCIONES.map(([clave, etiqueta]) => (
+                    <button
+                        key={clave}
+                        type="button"
+                        role="tab"
+                        aria-selected={seccion === clave}
+                        className={`pestana${seccion === clave ? ' activa' : ''}`}
+                        onClick={() => setSeccion(clave)}
+                    >
+                        {etiqueta}
+                    </button>
+                ))}
+            </div>
+
+            {seccion === 'permisos' && <Permisos />}
+            {seccion === 'roles' && <Roles />}
+            {seccion === 'menu' && <Menu />}
+        </section>
+    );
+}
+
+// ---- Permisos: perfiles y matriz ------------------------------------------
+
+function Permisos() {
     const { usuario, tienePermiso, refrescarMenu } = useSesion();
     const puedeCrear = tienePermiso('ACCESOS', 'crear');
     const puedeModificar = tienePermiso('ACCESOS', 'modificar');
@@ -153,21 +194,14 @@ export function Accesos() {
     const editable = puedeModificar && perfil?.activo && !perfil?.bloqueado;
 
     return (
-        <section>
-            <header className="cabecera-pagina">
-                <h1>Accesos</h1>
-                <p className="texto-suave">
-                    Qué módulos ve cada perfil y qué puede hacer en ellos. Eliminar significa desactivar: en ADOPET nada se borra.
-                </p>
-            </header>
-
+        <>
             {!matriz && !aviso && <p className="mensaje-carga">Cargando...</p>}
 
             {matriz && (
                 <>
                     {creando ? (
                         <FormularioNuevoPerfil
-                            roles={matriz.roles}
+                            roles={matriz.roles.filter((rol) => rol.activo)}
                             alCancelar={() => setCreando(false)}
                             alCrear={({ idPerfil: nuevo, matriz: nuevaMatriz }) => {
                                 setCreando(false);
@@ -300,7 +334,7 @@ export function Accesos() {
             )}
 
             {!matriz && aviso && <p className={`aviso aviso-${aviso.tipo}`}>{aviso.texto}</p>}
-        </section>
+        </>
     );
 }
 
@@ -457,7 +491,7 @@ function FormularioNuevoPerfil({ roles, alCrear, alCancelar }) {
                     <select value={idRol} onChange={(e) => setIdRol(e.target.value)}>
                         <option value="">Seleccione...</option>
                         {roles.map((rol) => (
-                            <option key={rol.id} value={rol.id}>{DESCRIPCION_ROL[rol.nombre] || rol.nombre}</option>
+                            <option key={rol.id} value={rol.id}>{DESCRIPCION_ROL[rol.nombre] || nombreRol(rol.nombre)}</option>
                         ))}
                     </select>
                     {errores.idRol && <small className="campo-error">{errores.idRol}</small>}
