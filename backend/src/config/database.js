@@ -1,5 +1,6 @@
 import oracledb from 'oracledb';
 import { config } from './env.js';
+import { identificadorDeConexion } from '../utils/contexto.js';
 
 oracledb.outFormat = oracledb.OUT_FORMAT_OBJECT;
 
@@ -23,7 +24,14 @@ export async function obtenerConexion() {
         throw new Error('El pool de conexiones no ha sido inicializado');
     }
 
-    return pool.getConnection();
+    const conexion = await pool.getConnection();
+
+    // La auditoría (V20) lee este valor con SYS_CONTEXT('USERENV',
+    // 'CLIENT_IDENTIFIER'). Se pone en CADA préstamo, también vacío,
+    // porque la conexión pudo haber atendido antes a otro usuario.
+    conexion.clientId = identificadorDeConexion();
+
+    return conexion;
 }
 
 // Presta una conexión del pool, ejecuta el trabajo y la devuelve SIEMPRE,

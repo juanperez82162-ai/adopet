@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { config } from '../config/env.js';
 import { error } from '../utils/respuesta.js';
+import { conUsuario } from '../utils/contexto.js';
 
 export function autenticar(req, res, next) {
     const encabezado = req.headers.authorization;
@@ -21,7 +22,9 @@ export function autenticar(req, res, next) {
             rol: datos.rol
         };
 
-        return next();
+        // El resto de la petición corre con el documento guardado, para
+        // que cada conexión a Oracle sepa quién hace el cambio (auditoría).
+        return conUsuario(datos.documento, next);
     } catch (err) {
         return error(res, 401, 'SESION_INVALIDA', 'La sesión no es válida o ya expiró.');
     }
